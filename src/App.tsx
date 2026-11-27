@@ -12,7 +12,6 @@ import { LifeSteviaPage } from './pages/LifeSteviaPage';
 import { ProfilePictureGeneratorPage } from './pages/ProfilePictureGeneratorPage';
 import { ArchivePage } from './pages/ArchivePage';
 import { WatchPage } from './pages/WatchPage';
-import { ShopPage } from './pages/ShopPage';
 import { LettersPage } from './pages/LettersPage';
 import { AboutPage } from './pages/AboutPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -32,7 +31,6 @@ export const App: React.FC = () => {
                   <Route path="self-sabotage/profile-picture" element={<ProfilePictureGeneratorPage />} />
                   <Route path="archive" element={<ArchivePage />} />
                   <Route path="watch" element={<WatchPage />} />
-                  <Route path="shop" element={<ShopPage />} />
                   <Route path="letters" element={<LettersPage />} />
                   <Route path="about" element={<AboutPage />} />
                   <Route path="*" element={<NotFoundPage />} />

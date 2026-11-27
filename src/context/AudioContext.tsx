@@ -18,7 +18,8 @@ interface AudioContextType {
 
 const AudioContext = createContext<AudioContextType | undefined>(undefined);
 
-export const SPOTIFY_ARTIST_URL = "https://open.spotify.com/artist/5Z1BQaKqJf7FhvaEWC2vOR?si=vdqtGkXvTye5ehe0bHMN7w";
+export const SPOTIFY_ARTIST_URL =
+  'https://open.spotify.com/artist/5Z1BQaKqJf7FhvaEWC2vOR?si=vdqtGkXvTye5ehe0bHMN7w';
 
 export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<AudioPlayerState>({
@@ -26,18 +27,94 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     isPlaying: false,
     progress: 0,
     currentTime: 0,
-    duration: 222,
-    volume: 0.8,
+    duration: 0,
+    volume: 0.85,
     isMuted: false,
     isLoading: false,
     error: null,
   });
 
-  const timerRef = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const loadedSrcRef = useRef<string>('');
 
-  // Listen to global events: e.g. when YouTube starts playing, pause site audio
+  // Initialize persistent HTMLAudioElement once
+  useEffect(() => {
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    audio.volume = 0.85;
+    audioRef.current = audio;
+
+    if (SELF_SABOTAGE_TRACKS[0]?.audioUrl) {
+      audio.src = SELF_SABOTAGE_TRACKS[0].audioUrl;
+      loadedSrcRef.current = SELF_SABOTAGE_TRACKS[0].audioUrl;
+    }
+
+    const onLoadedMetadata = () => {
+      const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+      setState((prev) => ({
+        ...prev,
+        duration: dur,
+        isLoading: false,
+      }));
+    };
+
+    const onCanPlay = () => {
+      setState((prev) => ({ ...prev, isLoading: false }));
+    };
+
+    const onTimeUpdate = () => {
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+      const cur = audio.currentTime || 0;
+      const pct = dur > 0 ? (cur / dur) * 100 : 0;
+      setState((prev) => ({
+        ...prev,
+        currentTime: cur,
+        duration: dur || prev.duration,
+        progress: pct,
+      }));
+    };
+
+    const onEnded = () => {
+      setState((prev) => ({
+        ...prev,
+        isPlaying: false,
+        currentTime: 0,
+        progress: 0,
+      }));
+    };
+
+    const onError = () => {
+      setState((prev) => ({
+        ...prev,
+        isLoading: false,
+        isPlaying: false,
+        error: 'Unable to play audio source.',
+      }));
+    };
+
+    audio.addEventListener('loadedmetadata', onLoadedMetadata);
+    audio.addEventListener('canplay', onCanPlay);
+    audio.addEventListener('timeupdate', onTimeUpdate);
+    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('error', onError);
+
+    return () => {
+      audio.pause();
+      audio.removeEventListener('loadedmetadata', onLoadedMetadata);
+      audio.removeEventListener('canplay', onCanPlay);
+      audio.removeEventListener('timeupdate', onTimeUpdate);
+      audio.removeEventListener('ended', onEnded);
+      audio.removeEventListener('error', onError);
+      audioRef.current = null;
+    };
+  }, []);
+
+  // Listen to global pause event (e.g. when YouTube video starts)
   useEffect(() => {
     const handlePauseAudio = () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
       setState((prev) => ({ ...prev, isPlaying: false }));
     };
     window.addEventListener('arzael:pause-site-audio', handlePauseAudio);
@@ -46,78 +123,109 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   }, []);
 
-  // When audio starts playing, notify any active YouTube player to pause
+  // Sync volume & mute to audio element
   useEffect(() => {
-    if (state.isPlaying) {
-      window.dispatchEvent(new CustomEvent('arzael:pause-youtube-video'));
+    if (audioRef.current) {
+      audioRef.current.volume = state.volume;
+      audioRef.current.muted = state.isMuted;
     }
-  }, [state.isPlaying]);
-
-  // Simulated progress timer when playing
-  useEffect(() => {
-    if (state.isPlaying) {
-      timerRef.current = window.setInterval(() => {
-        setState((prev) => {
-          if (prev.currentTime >= prev.duration) {
-            return { ...prev, isPlaying: false, currentTime: 0, progress: 0 };
-          }
-          const nextTime = prev.currentTime + 1;
-          return {
-            ...prev,
-            currentTime: nextTime,
-            progress: (nextTime / prev.duration) * 100,
-          };
-        });
-      }, 1000);
-    } else if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [state.isPlaying]);
+  }, [state.volume, state.isMuted]);
 
   const playTrack = useCallback((track: Track) => {
-    // Notify YouTube player to pause
     window.dispatchEvent(new CustomEvent('arzael:pause-youtube-video'));
+
+    const audio = audioRef.current;
+    if (!audio || !track.audioUrl) {
+      setState((prev) => ({
+        ...prev,
+        currentTrack: track,
+        isPlaying: false,
+        error: track.audioUrl ? null : 'Audio source unavailable.',
+      }));
+      return;
+    }
+
+    const isSameSource = loadedSrcRef.current === track.audioUrl;
+    if (!isSameSource) {
+      audio.pause();
+      audio.src = track.audioUrl;
+      loadedSrcRef.current = track.audioUrl;
+      audio.load();
+    } else {
+      audio.currentTime = 0;
+    }
 
     setState((prev) => ({
       ...prev,
       currentTrack: track,
       isPlaying: true,
+      isLoading: !isSameSource,
       currentTime: 0,
       progress: 0,
       error: null,
     }));
+
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          setState((prev) => ({ ...prev, isPlaying: true, isLoading: false }));
+        })
+        .catch(() => {
+          setState((prev) => ({ ...prev, isPlaying: false, isLoading: false }));
+        });
+    }
   }, []);
 
   const togglePlay = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
     setState((prev) => {
-      const willPlay = !prev.isPlaying;
-      if (willPlay) {
-        window.dispatchEvent(new CustomEvent('arzael:pause-youtube-video'));
+      if (prev.isPlaying) {
+        audio.pause();
+        return { ...prev, isPlaying: false };
       }
-      return {
-        ...prev,
-        isPlaying: willPlay,
-      };
+
+      window.dispatchEvent(new CustomEvent('arzael:pause-youtube-video'));
+
+      const targetSrc = prev.currentTrack?.audioUrl;
+      if (targetSrc && loadedSrcRef.current !== targetSrc) {
+        audio.src = targetSrc;
+        loadedSrcRef.current = targetSrc;
+        audio.load();
+      }
+
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          setState((inner) => ({ ...inner, isPlaying: false, isLoading: false }));
+        });
+      }
+
+      return { ...prev, isPlaying: true, error: null };
     });
   }, []);
 
   const pause = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
     setState((prev) => ({ ...prev, isPlaying: false }));
   }, []);
 
   const seek = useCallback((progressPercent: number) => {
-    setState((prev) => {
-      const clamped = Math.max(0, Math.min(100, progressPercent));
-      const targetTime = (clamped / 100) * prev.duration;
-      return {
+    const clamped = Math.max(0, Math.min(100, progressPercent));
+    const audio = audioRef.current;
+    if (audio && Number.isFinite(audio.duration) && audio.duration > 0) {
+      const targetTime = (clamped / 100) * audio.duration;
+      audio.currentTime = targetTime;
+      setState((prev) => ({
         ...prev,
         progress: clamped,
         currentTime: targetTime,
-      };
-    });
+      }));
+    }
   }, []);
 
   const setVolume = useCallback((vol: number) => {

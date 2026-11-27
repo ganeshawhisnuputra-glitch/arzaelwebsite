@@ -4,7 +4,7 @@ import { OuroborosMotif } from '../components/common/OuroborosMotif';
 
 export const NotFoundPage: React.FC = () => {
   return (
-    <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 py-16 animate-fade-in">
+    <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 py-16 pb-[120px] animate-fade-in">
       <OuroborosMotif size="lg" className="mb-6" />
 
       <span className="font-mono text-xs text-flesh-400 tracking-widest-artist uppercase mb-3">

@@ -1,189 +1,282 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { X, Mail, Check } from 'lucide-react';
 
 export const LettersPage: React.FC = () => {
-  const [envelopeOpen, setEnvelopeOpen] = useState(false);
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const [envelopeOpen, setEnvelopeOpen] = useState<boolean>(() => {
+    const state = location.state as { openLetter?: boolean } | null;
+    return searchParams.get('open') === '1' || Boolean(state?.openLetter);
+  });
   const [email, setEmail] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const reducedMotion = useReducedMotion();
 
+  // Auto-open when user navigates via "WRITE TO ME" from navbar or drawer
+  useEffect(() => {
+    const state = location.state as { openLetter?: boolean } | null;
+    if (searchParams.get('open') === '1' || state?.openLetter) {
+      setEnvelopeOpen(true);
+    }
+  }, [searchParams, location.state]);
+
+  // Allow Escape to close opened letter cleanly
+  useEffect(() => {
+    if (!envelopeOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setEnvelopeOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [envelopeOpen]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !email.includes('@')) return;
+    setSubmitted(true);
+  };
+
   return (
-    <div className="relative min-h-screen bg-[#041D1E] text-[#F3EBD7] overflow-hidden flex flex-col items-center justify-center pt-12 md:pt-16 pb-28 px-4 selection:bg-[#D9878D] selection:text-[#041D1E]">
-      {/* Lamp glow */}
-      <div 
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full pointer-events-none mix-blend-screen opacity-30 blur-[100px]"
+    <div className="relative min-h-screen bg-[#041D1E] text-[#F3EFE6] overflow-x-hidden flex flex-col items-center pt-10 md:pt-14 pb-[120px] px-4 selection:bg-[#C96A73] selection:text-[#050708]">
+      {/* Ambient lamp glow */}
+      <div
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full pointer-events-none mix-blend-screen opacity-25 blur-[100px]"
         style={{
           background: 'radial-gradient(circle, #C4956A 0%, transparent 70%)',
-          animation: reducedMotion ? 'none' : 'flicker 4s infinite alternate ease-in-out'
+          animation: reducedMotion ? 'none' : 'flicker 4s infinite alternate ease-in-out',
         }}
       />
-      {/* Desk gradient */}
-      <div className="absolute bottom-0 left-0 w-full h-[60vh] bg-gradient-to-t from-[#041D1E] via-[#0D5659] to-transparent opacity-80 pointer-events-none" />
 
-      {/* Main Content Area */}
-      <div className="relative z-10 w-full max-w-5xl flex flex-col md:flex-row items-center md:items-end justify-center gap-12 md:gap-8 min-h-[60vh]">
-        
-        {/* Left Community Object */}
-        <div className="order-2 md:order-1 flex justify-center group perspective-1000 z-10">
-           <a 
+      {/* Desk gradient */}
+      <div className="absolute bottom-0 left-0 w-full h-[55vh] bg-gradient-to-t from-[#050708] via-[#0D4A56]/40 to-transparent pointer-events-none" />
+
+      {/* Main Layout Container */}
+      <div className="relative z-10 w-full max-w-5xl flex flex-col items-center">
+        {/* Heading */}
+        <div className="mb-10 text-center">
+          <span className="inline-block font-mono text-[10px] tracking-[0.28em] text-[#C96A73] uppercase mb-2">
+            DISPATCH // PRIVATE CORRESPONDENCE
+          </span>
+          <h1 className="font-serif text-3xl md:text-5xl text-[#F3EFE6] tracking-wider mb-2 drop-shadow-md">
+            THE DESK
+          </h1>
+          <p className="font-sans text-sm md:text-base text-[#F3EFE6]/70">
+            Leave a forwarding address. No algorithm between us.
+          </p>
+        </div>
+
+        {/* Desktop & Mobile Grid: Envelope Center Stage + Cleanly Separated Surrounding Cards */}
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          {/* Left Community Object (ARZAEL MEME PACK) */}
+          <div className="order-2 lg:order-1 lg:col-span-3 flex justify-center">
+            <a
               href="https://whatsapp.com/channel/0029VbDDRbVAYlUJFTdpbt0e"
               target="_blank"
               rel="noopener noreferrer"
-              className={`block w-56 bg-[#F3EBD7] text-[#041D1E] p-3 rotate-[-5deg] ${reducedMotion ? '' : 'transition-transform duration-300 hover:rotate-[-2deg] hover:-translate-y-2 hover:shadow-2xl'} shadow-lg border border-[#C4956A]/20 focus:outline-none focus:ring-4 focus:ring-[#D9878D] focus:ring-offset-4 focus:ring-offset-[#041D1E]`}
+              className={`block w-60 bg-[#F3EFE6] text-[#050708] p-3.5 rotate-[-3deg] ${
+                reducedMotion
+                  ? ''
+                  : 'transition-transform duration-300 hover:rotate-0 hover:-translate-y-2 hover:shadow-2xl'
+              } shadow-xl border border-[#C4956A]/30 focus:outline-none focus:ring-2 focus:ring-[#C96A73]`}
               aria-label="ARZAEL MEME PACK"
-           >
-              <div className="flex gap-2 mb-2">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="w-full h-12 bg-[#041D1E]/10 rounded-sm"></div>
+            >
+              <div className="flex gap-2 mb-2.5">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="w-full h-11 bg-[#0D4A56]/20 border border-[#0D4A56]/30 rounded-xs" />
                 ))}
               </div>
-              <div className="font-sans text-xs font-bold border-b border-[#041D1E]/20 pb-1 mb-1">ARZAEL MEME PACK</div>
-              <div className="font-serif text-sm">TAKE THE MEMES &rarr;</div>
-           </a>
-        </div>
-
-        {/* Center Envelope */}
-        <div className="order-1 md:order-2 flex flex-col items-center justify-end z-30 w-full md:w-auto mt-8 md:mt-0">
-          <div className="mb-8 text-center">
-            <h1 className="font-serif text-3xl md:text-5xl text-[#F3EBD7] tracking-wider mb-2 drop-shadow-md">THE DESK</h1>
-            <p className="font-sans text-sm md:text-base text-[#F3EBD7]/70">Leave a forwarding address.</p>
-          </div>
-          
-          <button 
-            type="button"
-            onClick={() => setEnvelopeOpen(!envelopeOpen)}
-            className="group relative w-full max-w-[400px] h-[250px] focus:outline-none focus:ring-4 focus:ring-[#D9878D] focus:ring-offset-4 focus:ring-offset-[#041D1E] cursor-pointer"
-            aria-expanded={envelopeOpen}
-            aria-label={envelopeOpen ? "Close letter form" : "Open letter form"}
-          >
-            {/* Envelope Back */}
-            <div className="absolute inset-0 bg-[#E6DBC4] shadow-[0_10px_30px_rgba(0,0,0,0.5)] rounded-sm border border-[#D1C4A5]" />
-            
-            {/* Letter Content (Slides up) */}
-            <div 
-              className={`absolute bottom-0 left-[2%] w-[96%] bg-[#F9F4E8] p-6 shadow-inner border border-[#E6DBC4] flex flex-col justify-between
-                ${reducedMotion 
-                  ? (envelopeOpen ? '-translate-y-[160px] h-[300px] z-20 opacity-100' : 'translate-y-0 h-[240px] z-10 opacity-0 pointer-events-none') 
-                  : `transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${envelopeOpen ? '-translate-y-[160px] h-[300px] z-20 opacity-100' : 'translate-y-0 h-[240px] z-10 opacity-0 pointer-events-none delay-200'}`
-                }
-              `}
-              onClick={(e) => {
-                if(envelopeOpen) e.stopPropagation();
-              }}
-            >
-              <div>
-                 <h2 className="font-serif text-2xl text-[#041D1E] mb-4">A Note to the Unsent</h2>
-                 <form 
-                   className="flex flex-col gap-3"
-                   onSubmit={(e) => {
-                     e.preventDefault();
-                     // Handle submit
-                   }}
-                 >
-                   <label htmlFor="email" className="font-sans text-xs uppercase tracking-widest text-[#041D1E]/70 font-semibold">
-                     Email address:
-                   </label>
-                   <input
-                     type="email"
-                     id="email"
-                     value={email}
-                     onChange={(e) => setEmail(e.target.value)}
-                     placeholder="where should I send it?"
-                     required
-                     className="bg-transparent border-b border-[#041D1E]/30 pb-1 text-[#041D1E] font-serif placeholder:text-[#041D1E]/40 focus:outline-none focus:border-[#D9878D] focus:border-b-2 transition-colors"
-                     tabIndex={envelopeOpen ? 0 : -1}
-                   />
-                   <button 
-                     type="submit"
-                     className="mt-4 self-start font-sans text-sm font-bold tracking-wider text-[#F9F4E8] bg-[#041D1E] px-6 py-2 hover:bg-[#D9878D] transition-colors focus:outline-none focus:ring-2 focus:ring-[#D9878D] focus:ring-offset-2 focus:ring-offset-[#F9F4E8]"
-                     tabIndex={envelopeOpen ? 0 : -1}
-                   >
-                     WRITE TO ME
-                   </button>
-                 </form>
+              <div className="font-mono text-[10px] font-bold text-[#0D4A56] border-b border-[#050708]/15 pb-1 mb-1 tracking-widest">
+                ARZAEL MEME PACK
               </div>
-            </div>
+              <div className="font-serif text-sm font-bold text-[#050708]">
+                TAKE THE MEMES &rarr;
+              </div>
+            </a>
+          </div>
 
-            {/* Envelope Flap */}
-            <div 
-              className="absolute top-0 left-0 w-full h-[140px] origin-top z-40 pointer-events-none flex justify-center"
-              style={{
-                perspective: '1000px',
-              }}
+          {/* Center State-Machine Sealed Envelope (State 1: Closed Only — NO hidden required forms in DOM!) */}
+          <div className="order-1 lg:order-2 lg:col-span-6 flex flex-col items-center justify-center">
+            <button
+              type="button"
+              onClick={() => setEnvelopeOpen(true)}
+              className="group relative w-full max-w-[380px] h-[230px] bg-[#E6DBC4] rounded-sm border border-[#c9ba98] shadow-[0_18px_40px_rgba(0,0,0,0.65)] overflow-hidden focus:outline-none focus:ring-2 focus:ring-[#C96A73] cursor-pointer transition-transform duration-300 hover:-translate-y-1.5"
+              aria-expanded={envelopeOpen}
+              aria-label="Click to unseal letter"
             >
-              <div 
-                className={`w-0 h-0 origin-top
-                  border-l-[200px] border-r-[200px] border-t-[140px] 
-                  border-l-transparent border-r-transparent border-t-[#D1C4A5] 
-                  drop-shadow-md
-                  ${reducedMotion 
-                    ? (envelopeOpen ? 'rotate-x-180 opacity-0' : 'rotate-x-0 opacity-100') 
-                    : `transition-transform duration-500 ease-in-out ${envelopeOpen ? 'rotate-x-[180deg]' : 'rotate-x-0'}`
-                  }
-                `}
-                style={{ 
-                  transformStyle: 'preserve-3d',
-                  transform: envelopeOpen ? 'rotateX(180deg)' : 'rotateX(0deg)',
-                  zIndex: envelopeOpen ? 15 : 40,
-                }}
-              />
-            </div>
-            
-            {/* Envelope Front Panels */}
-            <div className="absolute bottom-0 left-0 w-full h-[250px] pointer-events-none overflow-hidden z-30">
-              {/* Left triangle */}
-              <div className="absolute bottom-0 left-0 w-0 h-0 border-l-[200px] border-r-[200px] border-b-[150px] border-l-[#E6DBC4] border-r-transparent border-b-transparent drop-shadow-sm" />
-              {/* Right triangle */}
-              <div className="absolute bottom-0 right-0 w-0 h-0 border-l-[200px] border-r-[200px] border-b-[150px] border-r-[#E6DBC4] border-l-transparent border-b-transparent drop-shadow-sm" />
-              {/* Bottom triangle */}
-              <div className="absolute bottom-0 left-0 w-full h-0 border-l-[200px] border-r-[200px] border-b-[150px] border-l-transparent border-r-transparent border-b-[#EAE0CD] drop-shadow-[0_-2px_4px_rgba(0,0,0,0.05)]" />
-            </div>
-          </button>
-        </div>
+              {/* Sealed triangular top flap cleanly above label */}
+              <svg
+                viewBox="0 0 400 130"
+                preserveAspectRatio="none"
+                className="w-full h-[115px] drop-shadow-md transition-transform duration-300 origin-top group-hover:scale-y-95"
+              >
+                <polygon points="0,0 400,0 200,125" fill="#D5C6A3" />
+                <polyline points="0,0 200,125 400,0" fill="none" stroke="#B7A680" strokeWidth="2" />
+              </svg>
 
-        {/* Right Community Objects */}
-        <div className="order-3 flex flex-row md:flex-col gap-6 md:gap-8 items-center justify-center z-10">
-           <a 
+              {/* Wax Seal / Stamp Mark cleanly at flap vertex */}
+              <div className="absolute top-[88px] left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-[#C96A73] border-2 border-[#8F3D46] shadow-md flex items-center justify-center pointer-events-none group-hover:scale-110 transition-transform">
+                <Mail className="w-4 h-4 text-[#050708]" />
+              </div>
+
+              {/* Crisp Label BELOW flap — flap never cuts across text */}
+              <div className="absolute bottom-5 inset-x-0 flex flex-col items-center justify-center px-4 text-center pointer-events-none">
+                <span className="font-mono text-[11px] font-bold tracking-[0.22em] text-[#050708] uppercase bg-[#F3EFE6]/90 px-3 py-1 border border-[#0D4A56]/30 shadow-xs">
+                  CLICK TO UNSEAL LETTER
+                </span>
+                <span className="font-serif italic text-[11px] text-[#050708]/60 mt-1.5">
+                  A Note to the Unsent
+                </span>
+              </div>
+            </button>
+          </div>
+
+          {/* Right Community Objects (HOUSE OF ZAELION + FIND THE OTHERS) */}
+          <div className="order-3 lg:col-span-3 flex flex-col sm:flex-row lg:flex-col gap-6 items-center justify-center">
+            <a
               href="https://whatsapp.com/channel/0029VbD8NKK96H4Qk6zjml2n"
               target="_blank"
               rel="noopener noreferrer"
-              className={`group block w-40 md:w-48 bg-[#F9F4E8] text-[#041D1E] p-4 shadow-md border border-gray-200 rotate-[3deg] ${reducedMotion ? '' : 'transition-transform duration-300 hover:rotate-[6deg] hover:-translate-y-2'} focus:outline-none focus:ring-4 focus:ring-[#D9878D] focus:ring-offset-4 focus:ring-offset-[#041D1E] relative`}
-              aria-label="HOUSE OF ZAELION WhatsApp"
-           >
-              {/* Folded corner effect */}
-              <div className={`absolute top-0 right-0 w-0 h-0 border-t-[20px] border-r-[20px] border-l-[20px] border-b-[20px] border-t-[#041D1E] border-r-[#041D1E] border-b-[#E6DBC4] border-l-transparent ${reducedMotion ? '' : 'transition-transform duration-300 group-hover:scale-110 origin-bottom-left'}`} />
-              
-              <div className="font-serif text-sm font-bold border-b border-[#041D1E]/20 pb-2 mb-2">WHATSAPP</div>
-              <div className="font-sans text-xs font-medium">HOUSE OF ZAELION</div>
-              <div className="font-serif text-xs mt-3 text-[#0D5659] font-bold">ENTER THE HOUSE &rarr;</div>
-           </a>
+              className={`group block w-52 bg-[#F9F4E8] text-[#050708] p-4 shadow-xl border border-[#d6ccb4] rotate-[2.5deg] ${
+                reducedMotion
+                  ? ''
+                  : 'transition-transform duration-300 hover:rotate-0 hover:-translate-y-2'
+              } focus:outline-none focus:ring-2 focus:ring-[#C96A73] relative`}
+              aria-label="WHATSAPP — HOUSE OF ZAELION"
+            >
+              <div className="font-serif text-sm font-bold border-b border-[#050708]/20 pb-1.5 mb-2">
+                WHATSAPP
+              </div>
+              <div className="font-mono text-[10px] font-bold text-[#0D4A56] tracking-wider">
+                HOUSE OF ZAELION
+              </div>
+              <div className="font-serif text-xs mt-3 text-[#C96A73] font-bold group-hover:text-[#050708] transition-colors">
+                ENTER THE HOUSE &rarr;
+              </div>
+            </a>
 
-           <a 
+            <a
               href="https://www.instagram.com/channel/AbZgkI631L4FVv90/"
               target="_blank"
               rel="noopener noreferrer"
-              className={`block w-32 md:w-40 bg-[#F3EBD7] text-[#041D1E] p-2 pb-6 shadow-xl border border-gray-300 rotate-[-8deg] ${reducedMotion ? '' : 'transition-transform duration-300 hover:rotate-[-4deg] hover:-translate-y-2'} focus:outline-none focus:ring-4 focus:ring-[#D9878D] focus:ring-offset-4 focus:ring-offset-[#041D1E]`}
-              aria-label="HOUSE OF ZAELION Instagram"
-           >
-              <div className="w-full h-24 bg-[#041D1E] mb-2 relative overflow-hidden flex items-center justify-center">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_#C4956A_0%,_transparent_70%)] opacity-20"></div>
-                <div className="w-8 h-8 rounded-full border-2 border-[#F3EBD7] opacity-50 flex items-center justify-center">
-                  <div className="w-2 h-2 rounded-full bg-[#F3EBD7]"></div>
+              className={`block w-44 bg-[#F3EFE6] text-[#050708] p-2.5 pb-4 shadow-xl border border-[#d6ccb4] rotate-[-4deg] ${
+                reducedMotion
+                  ? ''
+                  : 'transition-transform duration-300 hover:rotate-0 hover:-translate-y-2'
+              } focus:outline-none focus:ring-2 focus:ring-[#C96A73]`}
+              aria-label="FIND THE OTHERS Instagram"
+            >
+              <div className="w-full h-20 bg-[#050708] mb-2 relative overflow-hidden flex items-center justify-center border border-[#0D4A56]/60">
+                <div className="w-7 h-7 rounded-full border-2 border-[#C96A73]/70 flex items-center justify-center">
+                  <div className="w-2 h-2 rounded-full bg-[#C96A73]" />
                 </div>
               </div>
-              <div className="font-serif text-xs text-center font-bold">FIND THE OTHERS</div>
-           </a>
+              <div className="font-serif text-xs text-center font-bold tracking-wider">
+                FIND THE OTHERS
+              </div>
+            </a>
+          </div>
         </div>
       </div>
-      
-      {/* CSS Keyframes */}
-      <style dangerouslySetInnerHTML={{__html: `
-        @keyframes flicker {
-          0%, 100% { opacity: 0.25; }
-          30% { opacity: 0.35; }
-          70% { opacity: 0.2; }
-          80% { opacity: 0.4; }
-        }
-      `}} />
+
+      {/* ─── State 2: Opened Letter Elevated Sheet (z-index: 50, cleanly above all background elements) ─── */}
+      {envelopeOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="letter-sheet-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEnvelopeOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-[#050708]/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-fade-in"
+        >
+          <div className="relative w-full max-w-lg bg-[#F3EFE6] text-[#050708] p-6 sm:p-10 shadow-[0_30px_70px_rgba(0,0,0,0.9)] border-2 border-[#d1c5a5] rounded-xs">
+            {/* Clear CLOSE LETTER [×] button */}
+            <button
+              type="button"
+              onClick={() => setEnvelopeOpen(false)}
+              aria-label="Close letter"
+              className="absolute top-4 right-4 px-2.5 py-1 bg-[#050708] text-[#F3EFE6] hover:bg-[#C96A73] hover:text-[#050708] font-mono text-[10px] tracking-widest uppercase transition-colors flex items-center gap-1 cursor-pointer rounded-xs"
+            >
+              <span>CLOSE LETTER</span>
+              <X className="w-3.5 h-3.5" />
+            </button>
+
+            <span className="font-mono text-[10px] text-[#0D4A56] tracking-[0.25em] uppercase block mb-2 font-bold">
+              // UNSEALED CORRESPONDENCE
+            </span>
+            <h2
+              id="letter-sheet-title"
+              className="font-serif text-2xl sm:text-3xl text-[#050708] mb-4 font-bold tracking-wide"
+            >
+              A Note to the Unsent
+            </h2>
+
+            {submitted ? (
+              <div className="py-6 space-y-4 animate-fade-in border-t border-[#050708]/15">
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#0D4A56] text-[#F3EFE6] font-mono text-[10px] tracking-widest uppercase">
+                  <Check className="w-3.5 h-3.5 text-[#C96A73]" />
+                  <span>FORWARDING ADDRESS RECORDED</span>
+                </div>
+                <p className="font-serif text-lg text-[#050708]">
+                  You’re in. I’ll write when something real happens.
+                </p>
+                <p className="font-mono text-xs text-[#050708]/60">
+                  Address: {email}
+                </p>
+              </div>
+            ) : (
+              <>
+                <p className="font-serif italic text-sm text-[#050708]/80 leading-relaxed mb-6 border-l-2 border-[#C96A73] pl-3">
+                  Social media feels like screaming in a crowded room. Leave your address if you want letters about the songs, unfinished thoughts, and things I won't post publicly.
+                </p>
+
+                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                  <div>
+                    <label
+                      htmlFor="letter-address-email"
+                      className="font-mono text-[10px] uppercase tracking-widest text-[#0D4A56] font-bold block mb-2"
+                    >
+                      Email address:
+                    </label>
+                    <input
+                      id="letter-address-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="where should I send it?"
+                      required
+                      autoFocus
+                      className="w-full bg-white/60 border border-[#050708]/25 px-3.5 py-3 text-[#050708] font-serif placeholder:text-[#050708]/40 focus:outline-none focus:border-[#0D4A56] focus:ring-1 focus:ring-[#0D4A56] transition-colors"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 font-mono text-xs font-bold tracking-[0.22em] uppercase text-[#F3EFE6] bg-[#050708] hover:bg-[#0D4A56] transition-colors focus:outline-none focus:ring-2 focus:ring-[#C96A73] cursor-pointer"
+                  >
+                    WRITE TO ME →
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            @keyframes flicker {
+              0%, 100% { opacity: 0.2; }
+              30% { opacity: 0.3; }
+              70% { opacity: 0.16; }
+              80% { opacity: 0.32; }
+            }
+          `,
+        }}
+      />
     </div>
   );
 };

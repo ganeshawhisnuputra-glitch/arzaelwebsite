@@ -307,7 +307,7 @@ export const LifeSteviaPage: React.FC = () => {
       {/* ========================================================================= */}
       {/* 2. POSTER EDITOR & WORKSPACE */}
       {/* ========================================================================= */}
-      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 md:py-16 pb-[120px]">
         {/* Back navigation */}
         <Link
           to="/self-sabotage"

@@ -1,11 +1,14 @@
 export interface Track {
   id: string;
+  itemNumber?: string;
+  tag?: string;
   title: string;
   artist: string;
   era: string;
   duration?: string;
-  audioUrl?: string; // Optional real or demo audio stream
-  statement?: string; // Psychological statement (e.g. "For when feeling nothing feels safer than feeling everything")
+  audioUrl?: string;
+  spotifyUrl?: string;
+  statement?: string;
   artworkPlaceholderId: string;
   lyricsSnippet?: string;
   isAvailableForPlayback: boolean;

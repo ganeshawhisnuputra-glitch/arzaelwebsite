@@ -2,40 +2,28 @@ import React, { useState, KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
-interface FolderData {
+interface ChapterCardData {
   id: string;
   label: string;
-  sublabel: string;
-  code: string;
+  microLabel: string;
   path: string;
   clue: React.ReactNode;
-  mobileClue: React.ReactNode;
   rotation: string;
-  mobileRotation: string;
-  desktopOffset: string; // horizontal offset within the tray
   zIndex: number;
 }
 
-const FOLDERS: FolderData[] = [
+const CHAPTER_CARDS: ChapterCardData[] = [
   {
     id: 'self-sabotage',
     label: 'SELF SABOTAGE',
-    sublabel: 'RECORD // 13 ITEMS',
-    code: 'FILE 01',
+    microLabel: '01 // THE RECORD',
     path: '/self-sabotage',
     rotation: '-rotate-2',
-    mobileRotation: '-rotate-1',
-    desktopOffset: 'left-[1%]',
     zIndex: 14,
     clue: (
-      <div className="absolute -top-3 right-1 w-10 h-14 bg-[#e0d5ba]/90 border border-[#a89f89] rotate-3 shadow-sm rounded-sm flex items-start justify-end p-1 overflow-hidden pointer-events-none transition-transform duration-300 group-hover:-translate-y-4">
-        <div className="w-3.5 h-3.5 border border-[#8b0000] rounded-full opacity-60"></div>
-      </div>
-    ),
-    mobileClue: (
-      <div className="w-7 h-9 bg-[#e0d5ba] border border-[#a89f89] rotate-3 shadow-xs rounded-xs flex items-center justify-center p-0.5">
-        <div className="w-4 h-4 rounded-full border border-[#8b0000] flex items-center justify-center">
-          <div className="w-2 h-2 rounded-full border border-[#8b0000]/60"></div>
+      <div className="absolute -top-3 right-2 w-9 h-12 bg-[#e8dfcb] border border-[#b5a98d] rotate-3 shadow-sm rounded-xs flex items-start justify-end p-1 pointer-events-none transition-transform duration-300 group-hover:-translate-y-3">
+        <div className="w-3.5 h-3.5 border border-[#C96A73] rounded-full flex items-center justify-center">
+          <div className="w-1.5 h-1.5 rounded-full bg-[#C96A73]/60" />
         </div>
       </div>
     ),
@@ -43,119 +31,68 @@ const FOLDERS: FolderData[] = [
   {
     id: 'watch',
     label: 'WATCH',
-    sublabel: 'CINEMA // VISUALS',
-    code: 'FILE 02',
+    microLabel: '02 // VISUAL REELS',
     path: '/watch',
-    rotation: 'rotate-[2.5deg]',
-    mobileRotation: 'rotate-1',
-    desktopOffset: 'left-[17%]',
-    zIndex: 18,
+    rotation: 'rotate-[1.5deg]',
+    zIndex: 16,
     clue: (
-      <div className="absolute -top-4 left-3 w-14 h-10 bg-black flex flex-col justify-between p-[2px] shadow-sm rotate-[-3deg] pointer-events-none transition-transform duration-300 group-hover:-translate-y-4">
-        <div className="w-full flex justify-between px-1"><div className="w-1 h-1 bg-white/70 rounded-full"></div><div className="w-1 h-1 bg-white/70 rounded-full"></div><div className="w-1 h-1 bg-white/70 rounded-full"></div></div>
-        <div className="w-full h-3 bg-gray-800"></div>
-        <div className="w-full flex justify-between px-1"><div className="w-1 h-1 bg-white/70 rounded-full"></div><div className="w-1 h-1 bg-white/70 rounded-full"></div><div className="w-1 h-1 bg-white/70 rounded-full"></div></div>
-      </div>
-    ),
-    mobileClue: (
-      <div className="w-8 h-8 bg-black flex flex-col justify-between p-[2px] shadow-xs rotate-[-2deg] rounded-xs border border-gray-700">
-        <div className="flex justify-between px-0.5"><div className="w-1 h-1 bg-white/80 rounded-full"></div><div className="w-1 h-1 bg-white/80 rounded-full"></div></div>
-        <div className="w-full h-2 bg-[#1a2b2c] flex items-center justify-center text-[5px] text-white/40 font-mono">35MM</div>
-        <div className="flex justify-between px-0.5"><div className="w-1 h-1 bg-white/80 rounded-full"></div><div className="w-1 h-1 bg-white/80 rounded-full"></div></div>
+      <div className="absolute -top-3.5 left-3 w-12 h-8 bg-[#050708] flex flex-col justify-between p-[2px] shadow-sm rotate-[-3deg] pointer-events-none transition-transform duration-300 group-hover:-translate-y-3 border border-[#0D4A56]/60">
+        <div className="w-full flex justify-between px-1">
+          <div className="w-1 h-1 bg-white/70 rounded-full" />
+          <div className="w-1 h-1 bg-white/70 rounded-full" />
+          <div className="w-1 h-1 bg-white/70 rounded-full" />
+        </div>
+        <div className="w-full h-2.5 bg-[#0D4A56]/50" />
+        <div className="w-full flex justify-between px-1">
+          <div className="w-1 h-1 bg-white/70 rounded-full" />
+          <div className="w-1 h-1 bg-white/70 rounded-full" />
+          <div className="w-1 h-1 bg-white/70 rounded-full" />
+        </div>
       </div>
     ),
   },
   {
     id: 'archive',
     label: 'ARCHIVE',
-    sublabel: 'ERA CHRONOLOGY',
-    code: 'FILE 03',
+    microLabel: '03 // ERA FILES',
     path: '/archive',
     rotation: '-rotate-1',
-    mobileRotation: 'rotate-1.5',
-    desktopOffset: 'left-[33%]',
-    zIndex: 12,
+    zIndex: 15,
     clue: (
-      <div className="absolute -top-2.5 right-6 w-11 h-11 bg-white/90 p-0.5 shadow-md rotate-[5deg] pointer-events-none transition-transform duration-300 group-hover:-translate-y-5">
-        <div className="w-full h-full bg-[#d9d9d9] border border-gray-400 flex items-end justify-end p-0.5">
-          <span className="text-[7px] font-sans text-gray-700 font-bold">1998</span>
+      <div className="absolute -top-3 right-4 w-10 h-10 bg-white/95 p-0.5 shadow-md rotate-[5deg] pointer-events-none transition-transform duration-300 group-hover:-translate-y-3 border border-[#d1c7b2]">
+        <div className="w-full h-full bg-[#d4d4d4] border border-gray-400 flex items-end justify-end p-0.5">
+          <span className="text-[7px] font-mono text-gray-800 font-bold">2026</span>
         </div>
-      </div>
-    ),
-    mobileClue: (
-      <div className="w-7 h-8 bg-white/90 p-0.5 shadow-xs rotate-[4deg] border border-gray-300 rounded-xs flex flex-col justify-between">
-        <div className="w-full h-4 bg-gray-400/80"></div>
-        <span className="text-[6px] font-mono text-gray-700 font-bold text-right leading-none">1998</span>
-      </div>
-    ),
-  },
-  {
-    id: 'shop',
-    label: 'SHOP',
-    sublabel: 'PERSONAL EFFECTS',
-    code: 'FILE 04',
-    path: '/shop',
-    rotation: 'rotate-[1.5deg]',
-    mobileRotation: '-rotate-1',
-    desktopOffset: 'left-[50%]',
-    zIndex: 20,
-    clue: (
-      <div className="absolute -top-5 left-1/2 w-7 h-10 bg-[#eceadd]/90 shadow-sm -rotate-2 -translate-x-1/2 border-t border-r border-l border-gray-300/70 rounded-t-sm flex flex-col items-center pt-0.5 pointer-events-none transition-transform duration-300 group-hover:-translate-y-5">
-        <div className="text-[4px] font-sans tracking-widest text-black font-bold mt-0.5">ARZAEL</div>
-        <div className="text-[3px] font-sans text-gray-500 mt-0.5 text-center">100%<br/>COTTON</div>
-      </div>
-    ),
-    mobileClue: (
-      <div className="w-6 h-9 bg-[#eceadd] border border-gray-300 shadow-xs -rotate-2 rounded-t-xs flex flex-col items-center justify-center p-0.5">
-        <div className="text-[5px] font-sans font-black text-black">AZ</div>
-        <div className="text-[4px] font-sans text-gray-600 text-center leading-tight mt-0.5">100%<br/>TAG</div>
       </div>
     ),
   },
   {
     id: 'letters',
     label: 'LETTERS',
-    sublabel: 'CORRESPONDENCE',
-    code: 'FILE 05',
+    microLabel: '04 // UNSENT NOTES',
     path: '/letters',
-    rotation: '-rotate-[2.5deg]',
-    mobileRotation: '-rotate-0.5',
-    desktopOffset: 'left-[66%]',
-    zIndex: 16,
+    rotation: 'rotate-[2deg]',
+    zIndex: 17,
     clue: (
-      <div className="absolute -top-3 right-3 w-16 h-8 bg-[#f4ebd8]/90 shadow-sm rotate-[3deg] border border-[#d2c5a3] flex items-center justify-center overflow-hidden pointer-events-none transition-transform duration-300 group-hover:-translate-y-4">
-        <div className="w-full border-b border-dashed border-gray-400 opacity-50 absolute top-1/2"></div>
-        <div className="absolute right-1.5 top-0.5 text-[7px] font-serif italic text-black/60 rotate-[-4deg]">To:</div>
-      </div>
-    ),
-    mobileClue: (
-      <div className="w-9 h-7 bg-[#f4ebd8] border border-[#d2c5a3] shadow-xs rotate-[2deg] rounded-xs flex flex-col justify-between p-1 overflow-hidden">
-        <div className="text-[6px] font-serif italic text-black/70">To:</div>
-        <div className="w-full border-b border-dashed border-gray-400"></div>
+      <div className="absolute -top-3 right-3 w-14 h-8 bg-[#f4ebd8] shadow-sm rotate-[-3deg] border border-[#c8ba98] flex items-center justify-center overflow-hidden pointer-events-none transition-transform duration-300 group-hover:-translate-y-3">
+        <div className="w-full border-b border-dashed border-gray-400 opacity-50 absolute top-1/2" />
+        <div className="absolute right-1.5 top-0.5 text-[7px] font-serif italic text-black/65">To:</div>
       </div>
     ),
   },
   {
     id: 'about',
     label: 'ABOUT',
-    sublabel: 'PATIENT DOSSIER',
-    code: 'FILE 06',
+    microLabel: '05 // PRESS & EPK',
     path: '/about',
-    rotation: 'rotate-[3deg]',
-    mobileRotation: 'rotate-1',
-    desktopOffset: 'left-[82%]',
-    zIndex: 22,
+    rotation: '-rotate-[1.5deg]',
+    zIndex: 18,
     clue: (
-      <div className="absolute -top-4 left-1.5 w-10 h-10 bg-gray-200/80 shadow-md rotate-[-5deg] border-2 border-gray-400/60 overflow-hidden pointer-events-none transition-transform duration-300 group-hover:-translate-y-3">
-        <div className="w-full h-full bg-gradient-to-tr from-gray-400 to-gray-200 rounded-full scale-150 blur-[0.5px]"></div>
+      <div className="absolute -top-3.5 left-3 w-9 h-9 bg-gray-200/90 shadow-md rotate-[-5deg] border border-gray-400/70 overflow-hidden pointer-events-none transition-transform duration-300 group-hover:-translate-y-3">
+        <div className="w-full h-full bg-gradient-to-tr from-[#0D4A56]/60 via-gray-300 to-white/80 rounded-full scale-125 blur-[0.5px]" />
       </div>
     ),
-    mobileClue: (
-      <div className="w-8 h-8 bg-gradient-to-br from-gray-200 via-gray-300 to-gray-400 border border-gray-400/80 shadow-xs rotate-[-3deg] rounded-xs flex items-center justify-center overflow-hidden">
-        <div className="w-4 h-4 rounded-full bg-gray-500/30 blur-[0.5px]"></div>
-      </div>
-    ),
-  }
+  },
 ];
 
 interface CaseFileOrganizerProps {
@@ -173,7 +110,6 @@ export const CaseFileOrganizer: React.FC<CaseFileOrganizerProps> = ({ mode = 're
       return;
     }
     setAnimatingId(id);
-    // Tactile 220ms lift/pull feedback before navigation
     setTimeout(() => {
       navigate(path);
     }, 220);
@@ -190,106 +126,125 @@ export const CaseFileOrganizer: React.FC<CaseFileOrganizerProps> = ({ mode = 're
   const showMobile = mode === 'mobile' || mode === 'responsive';
 
   return (
-    <nav 
-      role="navigation" 
-      aria-label="Case files directory"
-      className="w-full"
-    >
-      {/* ─── Desktop: shallow transparent tray in lower viewport ─── */}
+    <nav role="navigation" aria-label="Archival chapter directory" className="w-full">
+      {/* ─── Desktop: 5 evenly spaced archival chapter cards in shallow lower tray ─── */}
       {showDesktop && (
-        <div className={`${mode === 'responsive' ? 'hidden md:block' : 'block'} relative w-full h-[180px] lg:h-[210px]`}>
-          {/* Subtle desk surface — contact shadow and delicate surface reflection */}
-          <div className="absolute inset-x-6 lg:inset-x-12 bottom-0 h-[120px] lg:h-[140px] rounded-t-lg border-t border-white/[0.08] bg-gradient-to-t from-black/70 via-black/25 to-transparent pointer-events-none shadow-[0_-10px_25px_rgba(0,0,0,0.5)]" />
-          {/* Delicate tray rim line */}
-          <div className="absolute inset-x-6 lg:inset-x-12 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[#F3EBD7]/20 to-transparent pointer-events-none" />
+        <div className={`${mode === 'responsive' ? 'hidden md:block' : 'block'} relative w-full pb-2`}>
+          {/* Subtle desk tray backdrop — shallow & translucent so doppelganger scene stays unobstructed */}
+          <div className="relative max-w-5xl mx-auto px-6">
+            <div className="absolute inset-x-4 bottom-0 h-[126px] lg:h-[138px] rounded-t-lg border-t border-white/[0.08] bg-gradient-to-t from-[#050708]/80 via-[#050708]/35 to-transparent pointer-events-none shadow-[0_-10px_28px_rgba(0,0,0,0.55)]" />
+            <div className="absolute inset-x-4 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[#F3EFE6]/20 to-transparent pointer-events-none" />
 
-          <div className="relative w-full max-w-6xl mx-auto h-full px-4">
-            {FOLDERS.map((folder) => {
-              const isAnimating = animatingId === folder.id;
-              return (
-                <div
-                  key={folder.id}
-                  tabIndex={0}
-                  onClick={() => handleNavigate(folder.path, folder.id)}
-                  onKeyDown={(e) => handleKeyDown(e, folder.path, folder.id)}
-                  className={`group absolute bottom-3 lg:bottom-4 w-[110px] lg:w-[135px] h-[135px] lg:h-[160px] bg-[#F3EBD7]/95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#D9878D] transition-all
-                    ${!prefersReducedMotion ? 'duration-300 ease-out hover:-translate-y-4 hover:shadow-[0_15px_30px_rgba(0,0,0,0.7)] hover:rotate-0' : ''}
-                    ${isAnimating && !prefersReducedMotion ? 'scale-105 -translate-y-6 opacity-0 duration-300 !z-50' : ''}
-                    shadow-[0_4px_14px_rgba(0,0,0,0.5)]
-                    border border-[#d2c5a3]/90 rounded-sm rounded-tr-lg lg:rounded-tr-xl
-                    flex flex-col justify-end p-2
-                    ${folder.rotation} ${folder.desktopOffset}
-                  `}
-                  style={{ 
-                    zIndex: isAnimating ? 50 : folder.zIndex,
-                    transformOrigin: 'bottom center'
-                  }}
-                >
-                  {folder.clue}
-                  {/* Paper line texture */}
-                  <div className="absolute inset-0 opacity-[0.04] pointer-events-none rounded-sm rounded-tr-xl" style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 2px, #000 2px, #000 3.5px)', backgroundSize: '100% 3.5px' }}></div>
-                  {/* Label */}
-                  <div className="relative z-10 w-full bg-[#041D1E]/95 text-[#F3EBD7] py-1 px-1 font-serif text-center uppercase tracking-widest text-[9px] lg:text-[10px] shadow-sm transition-transform duration-300 group-hover:scale-[1.02]">
-                    {folder.label}
+            <div className="relative z-10 grid grid-cols-5 gap-4 lg:gap-6 items-end pt-6 pb-3">
+              {CHAPTER_CARDS.map((card) => {
+                const isAnimating = animatingId === card.id;
+                return (
+                  <div
+                    key={card.id}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`${card.label} — ${card.microLabel}`}
+                    onClick={() => handleNavigate(card.path, card.id)}
+                    onKeyDown={(e) => handleKeyDown(e, card.path, card.id)}
+                    className={`group relative h-[142px] lg:h-[158px] bg-[#F3EFE6] text-[#050708] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#C96A73] transition-all
+                      ${!prefersReducedMotion ? 'duration-300 ease-out hover:-translate-y-4 hover:shadow-[0_18px_34px_rgba(0,0,0,0.75)] hover:rotate-0' : ''}
+                      ${isAnimating && !prefersReducedMotion ? 'scale-105 -translate-y-6 opacity-0 duration-200 !z-50' : ''}
+                      shadow-[0_6px_18px_rgba(0,0,0,0.55)]
+                      border border-[#d2c7b1] rounded-sm rounded-tr-xl
+                      flex flex-col justify-between p-2.5 lg:p-3
+                      ${card.rotation}
+                    `}
+                    style={{
+                      zIndex: isAnimating ? 50 : card.zIndex,
+                      transformOrigin: 'bottom center',
+                    }}
+                  >
+                    {card.clue}
+
+                    {/* Paper line texture */}
+                    <div
+                      className="absolute inset-0 opacity-[0.045] pointer-events-none rounded-sm rounded-tr-xl"
+                      style={{
+                        backgroundImage:
+                          'repeating-linear-gradient(transparent, transparent 2px, #000 2px, #000 3.5px)',
+                        backgroundSize: '100% 3.5px',
+                      }}
+                    />
+
+                    {/* Chapter Micro-Label styled cleanly inside each archival card */}
+                    <div className="relative z-10 pt-1">
+                      <span className="inline-block font-mono text-[9px] lg:text-[10px] tracking-[0.14em] text-[#0D4A56] font-bold uppercase border-b border-[#0D4A56]/25 pb-0.5">
+                        {card.microLabel}
+                      </span>
+                    </div>
+
+                    {/* Interactive Chapter Footer */}
+                    <div className="relative z-10 space-y-1.5">
+                      <div className="w-full bg-[#050708] text-[#F3EFE6] py-1.5 px-1.5 rounded-xs font-serif text-center uppercase tracking-widest text-[10px] lg:text-[11px] font-semibold shadow-sm transition-colors duration-200 group-hover:bg-[#0D4A56]">
+                        {card.label}
+                      </div>
+                      <div className="text-center font-mono text-[8px] tracking-widest text-[#C96A73] uppercase opacity-80 group-hover:opacity-100">
+                        OPEN CHAPTER →
+                      </div>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
 
-      {/* ─── Mobile: tactile 2-column physical folder organizer beneath 16:9 scene ─── */}
+      {/* ─── Mobile (<768px): Horizontal scroll/snap carousel of 5 archival chapter cards ─── */}
       {showMobile && (
         <div className={`${mode === 'responsive' ? 'block md:hidden' : 'block'} w-full`}>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 max-w-md mx-auto">
-            {FOLDERS.map((folder) => {
-              const isAnimating = animatingId === folder.id;
+          <div
+            className="flex overflow-x-auto snap-x snap-mandatory gap-4 px-5 pt-5 pb-3"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
+            {CHAPTER_CARDS.map((card) => {
+              const isAnimating = animatingId === card.id;
               return (
                 <div
-                  key={folder.id}
+                  key={card.id}
                   tabIndex={0}
                   role="button"
-                  aria-label={`${folder.label} case file`}
-                  onClick={() => handleNavigate(folder.path, folder.id)}
-                  onKeyDown={(e) => handleKeyDown(e, folder.path, folder.id)}
-                  className={`group relative min-h-[110px] bg-[#F3EBD7]/95 rounded-sm rounded-tr-xl border border-[#d2c5a3] shadow-[0_4px_12px_rgba(0,0,0,0.45)] p-2.5 flex flex-col justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D9878D] transition-all
-                    ${folder.mobileRotation}
-                    ${!prefersReducedMotion ? 'duration-200 active:scale-[1.03] active:-translate-y-2 active:shadow-[0_12px_24px_rgba(0,0,0,0.7)]' : ''}
-                    ${isAnimating && !prefersReducedMotion ? '-translate-y-2 scale-[1.03] shadow-[0_14px_28px_rgba(0,0,0,0.8)] border-[#D9878D] z-30' : ''}
+                  aria-label={`${card.label} — ${card.microLabel}`}
+                  onClick={() => handleNavigate(card.path, card.id)}
+                  onKeyDown={(e) => handleKeyDown(e, card.path, card.id)}
+                  className={`group relative snap-center shrink-0 w-[166px] min-h-[146px] bg-[#F3EFE6] text-[#050708] rounded-sm rounded-tr-xl border border-[#d2c7b1] shadow-[0_6px_16px_rgba(0,0,0,0.55)] p-3 flex flex-col justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C96A73] transition-all
+                    ${card.rotation}
+                    ${!prefersReducedMotion ? 'duration-200 active:scale-[1.03] active:-translate-y-1.5' : ''}
+                    ${isAnimating && !prefersReducedMotion ? '-translate-y-2 scale-[1.03] border-[#C96A73] z-30' : ''}
                   `}
-                  style={{
-                    transformOrigin: 'bottom center',
-                  }}
+                  style={{ transformOrigin: 'bottom center' }}
                 >
-                  {/* Folder Tab Notch at top */}
-                  <div className="absolute -top-2.5 left-2 px-2 py-0.5 bg-[#e5dbc2] border-t border-l border-r border-[#c4b796] rounded-t text-[8px] font-mono text-[#041D1E]/70 font-bold uppercase tracking-wider shadow-xs">
-                    {folder.code}
-                  </div>
+                  {card.clue}
 
-                  {/* Top row with tactile physical clue */}
-                  <div className="flex items-start justify-end w-full pt-0.5">
-                    <div className="pointer-events-none transition-transform duration-200 group-hover:scale-105">
-                      {folder.mobileClue}
-                    </div>
-                  </div>
-
-                  {/* Subtle paper line texture */}
-                  <div 
-                    className="absolute inset-0 opacity-[0.035] pointer-events-none rounded-sm rounded-tr-xl" 
-                    style={{ 
-                      backgroundImage: 'repeating-linear-gradient(transparent, transparent 2px, #000 2px, #000 3.5px)', 
-                      backgroundSize: '100% 3.5px' 
-                    }} 
+                  {/* Paper line texture */}
+                  <div
+                    className="absolute inset-0 opacity-[0.04] pointer-events-none rounded-sm rounded-tr-xl"
+                    style={{
+                      backgroundImage:
+                        'repeating-linear-gradient(transparent, transparent 2px, #000 2px, #000 3.5px)',
+                      backgroundSize: '100% 3.5px',
+                    }}
                   />
 
-                  {/* Bottom folder information */}
-                  <div className="relative z-10 mt-2">
-                    <div className="w-full bg-[#041D1E] text-[#F3EBD7] py-1 px-1.5 rounded-xs font-serif text-center uppercase tracking-widest text-[10px] sm:text-[11px] font-bold shadow-xs">
-                      {folder.label}
+                  {/* Micro-label */}
+                  <div className="relative z-10 pt-1">
+                    <span className="inline-block font-mono text-[9px] tracking-[0.12em] text-[#0D4A56] font-bold uppercase border-b border-[#0D4A56]/25 pb-0.5">
+                      {card.microLabel}
+                    </span>
+                  </div>
+
+                  {/* Chapter Title Pill */}
+                  <div className="relative z-10 mt-3 space-y-1.5">
+                    <div className="w-full bg-[#050708] text-[#F3EFE6] py-1.5 px-1.5 rounded-xs font-serif text-center uppercase tracking-widest text-[11px] font-bold shadow-xs">
+                      {card.label}
                     </div>
-                    <div className="mt-1 text-center text-[7.5px] font-mono text-[#041D1E]/60 uppercase tracking-widest">
-                      {folder.sublabel}
+                    <div className="text-center font-mono text-[8px] tracking-widest text-[#C96A73] uppercase">
+                      OPEN CHAPTER →
                     </div>
                   </div>
                 </div>
